@@ -75,7 +75,6 @@ feat!: drop support for Chrome 122
 | ------------ | ------------------------------------------------------------------------------------------------- |
 | `pre-commit` | ブランチ名の確認と、CI と同じ lint / 整形チェック、型チェック、カバレッジ付きテスト、ビルドを実行 |
 | `commit-msg` | [commitlint](https://commitlint.js.org/) でコミットメッセージを検証                               |
-| `pre-push`   | ブランチ名の確認                                                                                  |
 
 チェックはファイルを自動修正しません。手動で一括実行するには `pre-commit run --all-files`、lint や整形を修正するには `npm run lint:fix` を使ってください。`main` への直接 push は GitHub 側で制限します。
 
