@@ -1,60 +1,62 @@
-# 証明書ビューア (Certificate Viewer)
+# Certificate Viewer for Chrome
 
-表示中のページの証明書チェーンを、Firefox の証明書ビューアのような一覧性で確認できる Chrome 拡張機能です。チェーンはルート CA を頂点とした階層ツリーで表示します。
+[日本語](README-ja.md)
 
-## 使い方
+A Chrome extension that displays the current HTTPS page’s TLS certificate chain in a Firefox-style viewer. The chain appears as a tree with the root certificate authority (CA) at the top.
 
-1. ビルドする
+## Install from source
+
+1. With Node.js 24 (see `.nvmrc`), install the dependencies and build the extension:
 
    ```bash
-   npm install
+   npm ci
    npm run build
    ```
 
-2. `chrome://extensions` を開き、「デベロッパー モード」を有効にして「パッケージ化されていない拡張機能を読み込む」から `dist/` を選ぶ
-3. 証明書を確認したい https ページでツールバーの拡張機能アイコンをクリックすると、新しいタブにビューアが開く
+2. Open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked**, and choose the `dist/` directory.
+3. Visit an HTTPS page and click the extension’s toolbar icon. The certificate viewer opens in a new tab.
 
-クリック直後に数秒間「…がこのブラウザのデバッグを開始しました」というバナーが出ます。これは証明書の取得に `chrome.debugger` を使っているためで、取得が終わるとすぐにデタッチします。
+Chrome briefly shows a debugging banner because the extension uses `chrome.debugger` to retrieve the chain. The extension detaches the debugger as soon as it finishes.
 
-## 仕組み
+## How it works
 
-Chrome には Firefox の `webRequest.getSecurityInfo` に相当する拡張 API がないため、DevTools Protocol の `Network.getCertificate` を使います。このコマンドは `Network.enable` 以降に記録されたレスポンスからしか証明書を返さないので、次の手順で取得しています ([src/lib/capture.ts](src/lib/capture.ts))。
+Chrome does not have an extension API equivalent to Firefox’s `webRequest.getSecurityInfo`, so the extension uses the Chrome DevTools Protocol. `Network.getCertificate` can only retrieve certificates for responses recorded after `Network.enable`. The extension therefore:
 
-1. タブにデバッガをアタッチして `Network.enable`
-2. ページ自身の URL へ `HEAD` リクエストを 1 回発行させる (ページの再読み込みはしない)
-3. `Network.getCertificate` で Chrome が検証したチェーン (DER) を読み、デタッチ
+1. Attaches the debugger to the tab and calls `Network.enable`.
+2. Sends one `HEAD` request to the current page’s URL without reloading the page.
+3. Retrieves the certificate chain that Chrome validated, in DER format, and detaches the debugger.
 
-取得した DER は拡張機能内の自前パーサー ([src/lib/x509.ts](src/lib/x509.ts)) で解析します。外部への通信は行いません。
+The [capture logic](src/lib/capture.ts) retrieves the chain, and the extension’s [X.509 parser](src/lib/x509.ts) processes it locally. Certificate data is not sent to any external service.
 
-## 制限
+## Limitations
 
-- `chrome://` や Chrome ウェブストアなど、拡張機能がデバッグできないページでは使えません
-- 証明書エラーでブロックされているページ (警告画面) の証明書は取得できません
-- Chrome がトラストアンカーをチェーンに含めない場合があり、その場合は最上位に「チェーンに含まれていません」として発行者名だけを表示します
+- The viewer cannot inspect pages that Chrome does not allow the extension to debug, such as `chrome://` pages or the Chrome Web Store.
+- The viewer cannot retrieve certificates from pages blocked by Chrome’s certificate error warning.
+- Chrome may omit the trust anchor. If it does, the viewer shows only the issuer name at the top of the tree and marks it as not included in the chain.
 
-## 開発
+## Development
 
 ```bash
 npm run dev
 ```
 
-`http://localhost:5173/viewer.html` でビューアをサンプルデータ付きで開けます。`?lang=en` / `?lang=ja` で言語を、`?sample=ec|no-root|not-https|attach-failed|no-certificate|broken` で表示パターンを切り替えられます。
+Open `http://localhost:5173/viewer.html` to preview the viewer with sample data. Use `?lang=en` or `?lang=ja` to switch languages, and `?sample=` with one of `ec`, `no-root`, `not-https`, `attach-failed`, `no-certificate`, or `broken` to preview different states.
 
 ```bash
 npm run check
 ```
 
-lint (Biome)、型チェック、カバレッジ付きテスト (Vitest)、ビルドをまとめて実行します。CI でも同じチェックが走ります。ブランチ・コミットメッセージの規約 (Conventional Commits) と各コマンドの詳細は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+This runs the same checks as CI: lint and formatting (Biome), type checking, tests with coverage (Vitest), and a production build. See the [contributing guide (Japanese)](CONTRIBUTING.md) for branch naming, Conventional Commits, and additional commands.
 
-`scripts/capture-check.mjs` は、取得ロジックを実際の Chrome に対して確認するための手動チェックです (使い方はファイル先頭のコメント参照)。
+To verify certificate capture in a running Chrome instance, use [the manual capture check](scripts/capture-check.mjs). Usage instructions are at the top of the script.
 
-## 構成
+## Project structure
 
-| パス                                | 内容                                                              |
-| ----------------------------------- | ----------------------------------------------------------------- |
-| `src/background.ts`                 | アイコンクリック時に証明書を取得してビューアを開く service worker |
-| `src/lib/capture.ts`                | DevTools Protocol での証明書チェーン取得                          |
-| `src/lib/der.ts`, `src/lib/x509.ts` | ASN.1 DER / X.509 パーサー                                        |
-| `src/viewer/`                       | ビューア画面 (React + React Aria Components + Tailwind CSS)       |
-| `src/i18n.ts`                       | 日本語 / 英語の UI 文言                                           |
-| `public/`                           | `manifest.json`、ロケール、アイコン                               |
+| Path                                | Purpose                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `src/background.ts`                 | Service worker that retrieves certificates and opens the viewer when the toolbar icon is clicked |
+| `src/lib/capture.ts`                | Certificate chain retrieval via the Chrome DevTools Protocol                                     |
+| `src/lib/der.ts`, `src/lib/x509.ts` | ASN.1 DER and X.509 parsers                                                                      |
+| `src/viewer/`                       | Viewer UI built with React, React Aria Components, and Tailwind CSS                              |
+| `src/i18n.ts`                       | English and Japanese UI strings                                                                  |
+| `public/`                           | Extension manifest, locale files, and icons                                                      |
