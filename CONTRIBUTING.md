@@ -2,14 +2,13 @@
 
 ## セットアップ
 
-Node.js 24 (`.nvmrc`) と [pre-commit](https://pre-commit.com/#install) 4 以降を用意します。
+Node.js 24 (`.nvmrc`) を用意します。
 
 ```bash
 npm ci
-pre-commit install
 ```
 
-以前の Husky 設定から移行する場合は、`git config --local --get core.hooksPath` が `.husky/_` を返すときだけ `git config --local --unset core.hooksPath` を実行してから、フックをインストールしてください。
+`npm ci` で [Husky](https://typicode.github.io/husky/) の Git フックも有効になります。Python 版の `pre-commit` は不要です。以前の設定でこのリポジトリに `pre-commit` を導入していた場合は、`npm ci` の前に `pre-commit uninstall --hook-type pre-commit --hook-type commit-msg` を実行すると旧フックを削除できます。
 
 ## ブランチと PR の流れ
 
@@ -76,7 +75,7 @@ feat!: drop support for Chrome 122
 | `pre-commit` | ブランチ名の確認と、CI と同じ lint / 整形チェック、型チェック、カバレッジ付きテスト、ビルドを実行 |
 | `commit-msg` | [commitlint](https://commitlint.js.org/) でコミットメッセージを検証                               |
 
-チェックはファイルを自動修正しません。手動で一括実行するには `pre-commit run --all-files`、lint や整形を修正するには `npm run lint:fix` を使ってください。`main` への直接 push は GitHub 側で制限します。
+チェックは作業ツリー全体を対象とし、ファイルを自動修正しません。lint・型チェック・テスト・ビルドを手動で一括実行するには `npm run check`、lint や整形を修正するには `npm run lint:fix` を使ってください。`main` への直接 push は GitHub 側で制限します。
 
 ### GitHub Actions
 
