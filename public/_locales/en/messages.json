@@ -1,0 +1,7 @@
+{
+  "extName": { "message": "Certificate Viewer" },
+  "extDescription": {
+    "message": "Shows the certificate chain of the current page on a single page, with the chain as a hierarchy."
+  },
+  "actionTitle": { "message": "View certificate" }
+}

@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "証明書ビューア" },
+  "extDescription": { "message": "表示中のページの証明書チェーンを、階層表示つきの一覧で確認できます。" },
+  "actionTitle": { "message": "証明書を表示" }
+}

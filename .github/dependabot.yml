@@ -1,0 +1,25 @@
+version: 2
+updates:
+  # npm: security updates only (enabled in the repository settings). The limit
+  # of 0 turns off routine version bumps; this entry exists so that security
+  # PRs get Conventional Commit titles, e.g. "build(deps): bump vite ...".
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: build
+      include: scope
+
+  # Workflows pin actions to commit SHAs, so let Dependabot move the pins.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]

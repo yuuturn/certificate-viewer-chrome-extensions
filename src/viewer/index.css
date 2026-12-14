@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/*
+ * Colour tokens follow the OS theme through light-dark(), so components use a
+ * single class (bg-surface, text-muted, ...) instead of paired dark: variants.
+ */
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-page: light-dark(#f4f4f7, #1c1b22);
+  --color-surface: light-dark(#ffffff, #23222b);
+  --color-raised: light-dark(#f0f0f4, #2e2d38);
+  --color-line: light-dark(#e1e1e8, #34333f);
+  --color-ink: light-dark(#15141a, #fbfbfe);
+  --color-muted: light-dark(#5b5b66, #a9a9b6);
+  --color-accent: light-dark(#5b3fd6, #ab9ff2);
+  --color-accent-soft: light-dark(#ebe7fc, #322e52);
+  --color-ok: light-dark(#04723d, #5bc694);
+  --color-warn: light-dark(#8a5300, #ffbd4f);
+  --color-danger: light-dark(#c2003c, #ff8a90);
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  @apply bg-page font-sans text-sm text-ink antialiased;
+}
