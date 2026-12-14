@@ -1,0 +1,3 @@
+set -e
+scripts/check-branch-name.sh
+npm run check
